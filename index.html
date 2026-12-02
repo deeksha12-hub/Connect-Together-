@@ -962,6 +962,15 @@ nav a.active::after {
 .contact-link{display:inline-block;margin-top:10px;color:#173f82;font-weight:700;text-decoration:none;border-bottom:2px solid #4f8ef7;}
 .how-step{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #d8e4f7;border-radius:12px;padding:18px;margin:12px 0;}
 .step-number{min-width:42px;height:42px;border-radius:50%;background:#173f82;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;}
+
+/* ================= SINGLE-PAGE NAVIGATION VIEWS ================= */
+/* The initial dashboard contains only the hero shown in the supplied screenshot. */
+#about, #categories, #how-it-works, #contact { display: none; }
+#blindFeatures, #deafFeatures, #muteFeatures { display: none; }
+#blindFeatures.show { display: block; }
+nav a.active { color: #173f82; }
+nav a.active::after { display: none !important; }
+
 </style>
 <!-- AI libraries for object detection -->
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
@@ -3761,5 +3770,104 @@ document.addEventListener("DOMContentLoaded", function () {
     usernameInput.focus();
 });
 
+
+
+/* ================= CONNECTTOGETHER SECTION NAVIGATION =================
+   Each navigation item displays only its own section. The header remains visible.
+*/
+(function () {
+    const mainSections = ['home', 'about', 'categories', 'how-it-works', 'contact'];
+    const featureSections = ['blindFeatures', 'deafFeatures', 'muteFeatures'];
+
+    function hideAllViews() {
+        mainSections.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        featureSections.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.style.display = 'none';
+                el.classList.remove('show');
+            }
+        });
+    }
+
+    window.showConnectSection = function (sectionId) {
+        if (!mainSections.includes(sectionId)) return;
+        hideAllViews();
+        const section = document.getElementById(sectionId);
+        if (section) {
+            section.style.display = sectionId === 'home' ? 'flex' : 'block';
+        }
+        document.querySelectorAll('nav a').forEach(link => {
+            const active = link.getAttribute('href') === '#' + sectionId;
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function showFeature(id) {
+        hideAllViews();
+        const section = document.getElementById(id);
+        if (!section) return;
+        section.style.display = 'block';
+        if (id === 'blindFeatures') section.classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('nav a[href^="#"]').forEach(link => {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                const id = this.getAttribute('href').slice(1);
+                window.showConnectSection(id);
+                history.replaceState(null, '', '#' + id);
+            });
+        });
+        // Ensure the first screen is the clean Home dashboard.
+        window.showConnectSection('home');
+    });
+
+    // Override category navigation so each selected category opens only its feature page.
+    window.openBlindFeatures = function () { showFeature('blindFeatures'); };
+    window.selectCategory = function (category) {
+        const modal = document.getElementById('messageModal');
+        if (modal) modal.style.display = 'none';
+        if (category === 'Blind') showFeature('blindFeatures');
+        else if (category === 'Deaf') showFeature('deafFeatures');
+        else if (category === 'Mute') showFeature('muteFeatures');
+    };
+
+    // Back buttons return to the Categories view only (not the Home dashboard).
+    window.backToCategories = function () {
+        if (typeof blindStopSpeech === 'function') blindStopSpeech();
+        if (typeof blindStopCamera === 'function') {
+            blindStopCamera('caption');
+            blindStopCamera('object');
+        }
+        if (typeof blindStopDetection === 'function') blindStopDetection();
+        if (typeof blindStopSpeechRecognition === 'function') blindStopSpeechRecognition();
+        window.showConnectSection('categories');
+    };
+    window.backFromDeaf = function () {
+        if (typeof deafStopAllMedia === 'function') deafStopAllMedia();
+        window.showConnectSection('categories');
+    };
+    window.backFromMute = function () {
+        if (typeof muteStopCamera === 'function') muteStopCamera();
+        if (typeof muteStopSpeechRecognition === 'function') muteStopSpeechRecognition();
+        if (typeof muteStopSpeech === 'function') muteStopSpeech();
+        window.showConnectSection('categories');
+    };
+})();
+
 </script>  </body>  
 </html>   
+
+    
+
+   
+        
